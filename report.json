@@ -1,0 +1,32 @@
+{
+  "problems": [
+    {
+      "id": "CI-001",
+      "type": "CI",
+      "severity": "high",
+      "file": "requirements.txt",
+      "description": "Missing pytest dependency in requirements.txt, causing CI pipeline to fail when running tests"
+    },
+    {
+      "id": "CI-002",
+      "type": "CI",
+      "severity": "high",
+      "file": "src/__init__.py",
+      "description": "Missing __init__.py in src/ directory, preventing Python from recognizing it as a package and causing ModuleNotFoundError"
+    },
+    {
+      "id": "CI-003",
+      "type": "CI",
+      "severity": "medium",
+      "file": "tests/__init__.py",
+      "description": "Missing __init__.py in tests/ directory, required for proper test module discovery"
+    },
+    {
+      "id": "CD-001",
+      "type": "CD",
+      "severity": "medium",
+      "file": ".gitignore",
+      "description": "Missing .gitignore file to exclude virtual environment and build artifacts from version control"
+    }
+  ]
+}
