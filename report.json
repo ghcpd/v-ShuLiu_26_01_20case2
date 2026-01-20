@@ -1,0 +1,32 @@
+{
+  "problems": [
+    {
+      "id": "CI-001",
+      "type": "CI",
+      "severity": "high",
+      "file": "requirements.txt",
+      "description": "Missing pytest dependency required for running unit tests in CI pipeline"
+    },
+    {
+      "id": "CI-002",
+      "type": "CI",
+      "severity": "high",
+      "file": "src/__init__.py",
+      "description": "Missing __init__.py in src directory preventing Python from recognizing it as a package"
+    },
+    {
+      "id": "CI-003",
+      "type": "CI",
+      "severity": "high",
+      "file": "pyproject.toml",
+      "description": "Missing pyproject.toml with pytest configuration to set pythonpath for module imports"
+    },
+    {
+      "id": "CI-004",
+      "type": "CI",
+      "severity": "medium",
+      "file": ".gitignore",
+      "description": "Missing .gitignore file to exclude .venv/ and other generated files from version control"
+    }
+  ]
+}
