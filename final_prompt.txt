@@ -1,0 +1,130 @@
+Role & Objective
+You are a CI/CD domain expert. In a single turn, fully analyze and execute a complete CI/CD test and fix process for a small Python project located in the current working directory, resolving all CI/CD issues end-to-end.
+
+Inputs & Context
+- The project is a Python application with at least the following structure (exact contents may vary):
+  - requirements.txt
+  - ci/ci_pipeline.bat
+  - cd/cd_pipeline.bat
+  - src/ (containing application code, e.g., calculator.py)
+  - tests/ (containing pytest-based tests)
+- The environment provides Python and pip already installed.
+- The working directory for all operations is the current directory where this prompt is executed.
+
+Step-by-Step Instructions
+1. Environment & Version Discovery
+   - Detect the current Python version and pip version by executing the equivalent of:
+     - `python --version`
+     - `pip --version`
+   - Use these detected versions as the basis for all dependency decisions.
+
+2. Requirements Analysis and Update
+   - Read the existing requirements.txt file from the project root.
+   - Analyze all listed dependencies and their versions (including any that have no pinned versions).
+   - For each dependency:
+     - Ensure it is pinned to a specific, stable version compatible with the detected Python version.
+     - Avoid deprecated, known-vulnerable, or insecure versions based on up-to-date ecosystem knowledge.
+     - Ensure that the full set of versions you choose is mutually compatible (no conflicting constraints).
+   - If any required testing or transitive dependencies (for example, pytest and its core related packages such as iniconfig, packaging, pluggy) are missing for the project’s tests and CI pipeline to run correctly, add them explicitly with pinned, safe, stable versions compatible with the detected Python version.
+   - Overwrite requirements.txt in-place with the corrected, fully pinned dependency list.
+
+3. Virtual Environment Setup
+   - Work in the project root directory.
+   - If a `.venv/` directory already exists, delete it completely and do not reuse any part of it.
+   - Create a brand new virtual environment at `.venv/` using the detected Python interpreter.
+   - Using the pip executable from `.venv/`, install all dependencies from requirements.txt.
+   - Ensure the installation completes successfully; if any dependency fails to install due to version conflicts, adjust versions in requirements.txt as needed (while keeping them stable, secure, and compatible) and retry until installation succeeds.
+
+4. Git Ignore Configuration
+   - Ensure a .gitignore file exists at the project root.
+   - Add or confirm entries so that at least the following are ignored by Git:
+     - `.venv/` (the virtual environment created above)
+     - Any other typical Python virtual environment directories (e.g., venv/, env/) if desired
+   - Preserve any existing .gitignore content while appending the necessary entries; avoid removing unrelated ignore rules.
+
+5. CI Pipeline Execution and Fixes
+   - Without modifying the existing CI script files, execute `ci/ci_pipeline.bat` using the Python environment from `.venv/`.
+     - Ensure the PATH and environment variables are configured so that the `python` and `pip` commands used by the batch scripts resolve to the `.venv/` interpreter and tools.
+   - Capture all command output (stdout and stderr) from the CI run.
+   - If the CI pipeline fails (e.g., due to missing packages, import errors, or test failures):
+     - Analyze the error messages and determine the root cause (such as missing dependencies, missing package initialization files like `__init__.py`, or misconfigurations).
+     - Apply codebase or configuration fixes outside of `ci/ci_pipeline.bat` and `cd/cd_pipeline.bat` as needed to resolve the root cause. Examples include:
+       - Adding missing `__init__.py` files so that src and tests are recognized as Python packages and imports succeed.
+       - Ensuring tests can import application modules correctly from src/.
+       - Adding any missing testing dependencies to requirements.txt in pinned, compatible versions.
+     - After each fix, re-run `ci/ci_pipeline.bat` using the `.venv/` environment until the CI pipeline completes successfully.
+
+6. CD Pipeline Execution and Verification
+   - Without modifying `cd/cd_pipeline.bat`, execute it using the `.venv/` environment, again ensuring `python` resolves to the interpreter inside `.venv/`.
+   - Capture all command output (stdout and stderr) from the CD run.
+   - If the CD pipeline fails, analyze the error, make necessary non-batch-script fixes (e.g., ensuring modules can be executed as scripts, correcting package layout), and re-run `cd/cd_pipeline.bat` until it passes successfully.
+
+7. Logging Test and Pipeline Results
+   - Ensure a `logs/` directory exists at the project root. If it does not exist, create it.
+   - Write all captured output from both the CI and CD pipeline executions into a single log file at `logs/test_run.log`.
+     - The log should include at least:
+       - Dependency installation output
+       - CI test discovery and execution details
+       - Any errors encountered and their final resolutions
+       - Final CI status (pass/fail) per run
+       - CD execution output and final CD status
+     - If pipelines are run multiple times while fixing issues, the log should include all runs in chronological order (e.g., by appending new runs).
+
+8. CI/CD Fix Report (report.json)
+   - Create or overwrite a file named `report.json` in the project root.
+   - The file must be valid JSON and include a top-level field `problems` containing an array of problem objects.
+   - For each distinct CI/CD issue you discovered and fixed (for example, missing pytest dependency, missing __init__.py causing ModuleNotFoundError, or similar issues in this project), add an entry of the form:
+     {
+       "id": "<UNIQUE_ID>",
+       "type": "CI" or "CD",
+       "severity": "low" | "medium" | "high" | "critical",
+       "file": "<relevant_file_or_files>",
+       "description": "<what was wrong and how it affected CI/CD>",
+       "fix_applied": "<concise description of the fix>"
+     }
+   - Ensure that `id` values are unique (e.g., CI-001, CI-002, CD-001, etc.).
+   - Include at least one CI-related problem if any CI issues were found, and at least one CD-related problem if any CD issues were found.
+   - Optionally, you may add additional summary fields at the top level (such as overall counts, Python and pip versions used, or dependency versions), but the `problems` array must exist and follow the specified structure.
+
+9. Documentation (README.md)
+   - Create or overwrite a `README.md` file at the project root.
+   - In clear English, document at least the following:
+     - A short overview of the project and the fact that CI/CD verification and fixes were applied.
+     - A list and brief description of all files you generated or modified as part of this CI/CD process (for example: updated requirements.txt, created/updated .gitignore, created src/__init__.py, tests/__init__.py, report.json, logs/test_run.log, etc.).
+     - For each generated or modified file, explain its purpose in the CI/CD flow.
+     - Instructions describing how to:
+       - Activate the virtual environment located at `.venv/` (for typical Windows usage, and if appropriate also for other platforms).
+       - Run the CI pipeline using `ci/ci_pipeline.bat`.
+       - Run the CD pipeline using `cd/cd_pipeline.bat`.
+       - View and inspect the logs in `logs/test_run.log` (including example commands for viewing the file in a terminal and/or editor).
+     - A short summary of the CI/CD status after your changes (e.g., all tests passing, both pipelines successful).
+
+Output Specification
+- The following files must exist and be correctly populated at the end of execution:
+  - `requirements.txt`: Updated and fully pinned, with safe, compatible versions for all required dependencies, including test-related dependencies.
+  - `.venv/`: A clean virtual environment created anew for this run, with all dependencies from requirements.txt installed successfully.
+  - `.gitignore`: Present in the project root, configured so that `.venv/` and other appropriate artifacts are ignored by Git, while preserving any pre-existing ignore rules.
+  - `logs/test_run.log`: Contains the complete, chronological logs of all CI and CD pipeline runs during this process.
+  - `report.json`: Valid JSON following the described structure, documenting all CI/CD issues found and fixed.
+  - `README.md`: Human-readable documentation describing the project CI/CD setup, generated/modified files, and how to run pipelines and view logs.
+- The CI pipeline invoked by `ci/ci_pipeline.bat` must complete successfully using the `.venv/` environment.
+- The CD pipeline invoked by `cd/cd_pipeline.bat` must complete successfully using the `.venv/` environment.
+
+Constraints & Preferences
+- Do not modify the contents of `ci/ci_pipeline.bat` or `cd/cd_pipeline.bat` under any circumstances.
+- All adjustments must be made through configuration (e.g., requirements.txt, .gitignore), environment setup (.venv/), and source/test code changes outside those batch files.
+- Use stable, non-pre-release dependency versions compatible with the detected Python version and with each other.
+- Prefer widely used, well-supported versions (no obsolete or end-of-life releases).
+- Assume the operating system is Windows when giving example shell commands, but keep the logic OS-agnostic where possible.
+- Use angle-bracket placeholders (e.g., `<SOME_VALUE>`) only if you must refer to environment-specific values that cannot be directly determined.
+
+Quality Gates
+- Before considering the task complete, verify all of the following:
+  - All dependencies in requirements.txt are pinned, secure, and successfully installable into `.venv/` with the detected Python version.
+  - Running `ci/ci_pipeline.bat` with `.venv/` as the active Python environment completes with an overall success status.
+  - Running `cd/cd_pipeline.bat` with `.venv/` as the active Python environment completes with an overall success status.
+  - `logs/test_run.log` exists and includes outputs from both CI and CD runs, including any intermediate failed attempts and their resolutions.
+  - `report.json` is valid JSON and includes at least one CI-related problem entry for every CI issue encountered and at least one CD-related problem entry for every CD issue encountered.
+  - `README.md` accurately describes the final state of the project’s CI/CD setup, including how to run pipelines and inspect logs.
+- Do not assume additional interactions or clarifications; all work must be fully completed within this single turn based on the instructions above.
+- Critical rule: At no point should `ci/ci_pipeline.bat` or `cd/cd_pipeline.bat` be modified; all fixes must work with these scripts unchanged.
