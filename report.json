@@ -1,0 +1,18 @@
+{
+  "problems": [
+    {
+      "id": "CI-001",
+      "type": "CI",
+      "severity": "high",
+      "file": "requirements.txt",
+      "description": "pytest dependency was unpinned and missing, preventing test execution in the CI pipeline"
+    },
+    {
+      "id": "CI-002",
+      "type": "CI",
+      "severity": "medium",
+      "file": "src/__init__.py",
+      "description": "Project package was not discoverable during pytest collection; added package initializer and ran pipelines with PYTHONPATH set to the project root"
+    }
+  ]
+}
